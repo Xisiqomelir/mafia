@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "townie",
+  "name": "Townie",
+  "alignment": "town",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "townie.png",
+  "playerView": {
+    "name": "Townie",
+    "alignment": "town",
+    "description": "You have no night action. Discuss, deduce and vote during the day.",
+    "objective": "Eliminate all threats to Town."
+  },
+  "mechanics": {
+    "copResult": "Town",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": []
+  }
+}

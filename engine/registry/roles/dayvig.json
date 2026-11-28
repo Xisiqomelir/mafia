@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "dayvig",
+  "name": "Dayvig",
+  "alignment": "town",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "dayvig.png",
+  "playerView": {
+    "name": "Dayvig",
+    "alignment": "town",
+    "description": "You have two shots per game. During the day, you may publicly kill another player. Each shot ends the day and reveals your identity.",
+    "objective": "Eliminate all threats to Town."
+  },
+  "mechanics": {
+    "copResult": "Town",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [
+      {
+        "id": "shoot",
+        "phase": "day",
+        "target": "living_other",
+        "optionalActivation": true,
+        "allowAbstain": true,
+        "charges": 2,
+        "endsDay": true,
+        "revealActor": true,
+        "timeout": "no_auto_activation",
+        "graceSeconds": 10
+      }
+    ],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": []
+  }
+}

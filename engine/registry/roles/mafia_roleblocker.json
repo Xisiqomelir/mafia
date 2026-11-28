@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mafia_roleblocker",
+  "name": "Mafia Roleblocker",
+  "alignment": "mafia",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "mafia_roleblocker.png",
+  "playerView": {
+    "name": "Mafia Roleblocker",
+    "alignment": "mafia",
+    "description": "Each night, you may block another player\u2019s outgoing actions. You may also perform the shared Mafia kill that night if designated.",
+    "objective": "Become the majority."
+  },
+  "mechanics": {
+    "copResult": "Mafia",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [
+      {
+        "id": "roleblock",
+        "phase": "night",
+        "target": "living_other",
+        "allowAbstain": true,
+        "blockable": true,
+        "jailable": true,
+        "timeout": "random_legal_target",
+        "graceSeconds": 10,
+        "preventOutgoing": true
+      }
+    ],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": true,
+    "privateFactionChat": [
+      "day",
+      "night"
+    ],
+    "fakeclaimCandidates": [
+      "town_jailkeep",
+      "doctor",
+      "cop",
+      "town_tracker"
+    ]
+  }
+}

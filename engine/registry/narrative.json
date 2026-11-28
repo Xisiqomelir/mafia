@@ -1,0 +1,50 @@
+{
+  "mafia": [
+    "was found riddled with bullets.",
+    "was found dumped in a landfill.",
+    "was dropped off a pier in concrete boots.",
+    "was found in the trunk of an abandoned car.",
+    "was taken for a ride and never returned.",
+    "was found in a shallow grave.",
+    "was gunned down outside their home.",
+    "was found floating in the harbour.",
+    "was found dead in a deserted warehouse.",
+    "was found slumped over their desk, surrounded by bullet casings.",
+    "was discovered beneath a highway overpass.",
+    "was found in an alley after an apparent gangland execution."
+  ],
+  "blade": [
+    "was found slashed to pieces.",
+    "was stabbed to death.",
+    "bled out slowly from knife wounds.",
+    "was found with multiple knife wounds.",
+    "was discovered in an alley with fatal blade wounds.",
+    "was killed in a frenzied knife attack.",
+    "was found dead beside a bloodstained blade.",
+    "was cut down by an unknown assailant wielding a knife."
+  ],
+  "combined": [
+    "was found riddled with bullets, with a knife protruding from their chest.",
+    "was found in an abandoned car, bearing both gunshot and knife wounds.",
+    "was recovered from the harbour in concrete boots, with numerous stab wounds.",
+    "was discovered in a warehouse, surrounded by spent bullet casings and a bloodstained blade.",
+    "was found in an alley. Someone had brought a gun, someone else a knife, and neither had shown mercy."
+  ],
+  "peaceful": [
+    "Dawn breaks. Against all expectations, everyone is still alive.",
+    "The streets were unusually quiet last night. Nobody was found dead.",
+    "The sun rises over a town that has, for once, escaped tragedy.",
+    "Somewhere in the darkness, the night passed without bloodshed. Everyone survived.",
+    "The night passed without a single funeral to arrange.",
+    "Doors remained locked, curtains remained drawn, and everyone lived to see another morning.",
+    "The undertaker finds himself unexpectedly unemployed this morning.",
+    "An uneasy silence hangs over the streets. There were no deaths last night.",
+    "For one night at least, death seems to have taken a holiday.",
+    "Morning arrives. A roll call confirms that nobody is missing."
+  ],
+  "mob": [
+    "was killed when the mob took matters into its own hands.",
+    "fell victim to the restless mob.",
+    "was claimed by the mob after the Town failed to reach a verdict."
+  ]
+}

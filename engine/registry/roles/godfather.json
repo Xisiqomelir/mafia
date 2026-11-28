@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "godfather",
+  "name": "Godfather",
+  "alignment": "mafia",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "godfather.png",
+  "playerView": {
+    "name": "Godfather",
+    "alignment": "mafia",
+    "description": "You are Mafia, but Cop investigations return Town. You may perform the shared Mafia kill when designated.",
+    "objective": "Become the majority."
+  },
+  "mechanics": {
+    "copResult": "Town",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": true,
+    "privateFactionChat": [
+      "day",
+      "night"
+    ],
+    "fakeclaimCandidates": [
+      "townie",
+      "cop",
+      "bulletproof_townie"
+    ]
+  }
+}

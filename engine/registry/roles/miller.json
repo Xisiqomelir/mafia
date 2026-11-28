@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "miller",
+  "name": "Miller",
+  "alignment": "town",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "miller.png",
+  "playerView": {
+    "name": "Miller",
+    "alignment": "town",
+    "description": "You are Town, but investigations return Mafia. You have no night action.",
+    "objective": "Eliminate all threats to Town."
+  },
+  "mechanics": {
+    "copResult": "Mafia",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": []
+  }
+}

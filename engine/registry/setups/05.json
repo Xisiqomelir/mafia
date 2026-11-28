@@ -1,0 +1,32 @@
+{
+  "playerCount": 5,
+  "variants": [
+    {
+      "id": "05A",
+      "weight": 1,
+      "roles": {
+        "townie": 3,
+        "cop": 1,
+        "mafia_goon": 1
+      }
+    },
+    {
+      "id": "05B",
+      "weight": 1,
+      "roles": {
+        "townie": 3,
+        "doctor": 1,
+        "mafia_goon": 1
+      }
+    },
+    {
+      "id": "05C",
+      "weight": 1,
+      "roles": {
+        "townie": 3,
+        "town_jailkeep": 1,
+        "mafia_goon": 1
+      }
+    }
+  ]
+}

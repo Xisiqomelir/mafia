@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "bulletproof_townie",
+  "name": "Bulletproof Townie",
+  "alignment": "town",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "bulletproof_townie.png",
+  "playerView": {
+    "name": "Bulletproof Townie",
+    "alignment": "town",
+    "description": "You cannot be killed at night. You can still be eliminated during the day.",
+    "objective": "Eliminate all threats to Town."
+  },
+  "mechanics": {
+    "copResult": "Town",
+    "nightKillImmune": true,
+    "untrackable": false,
+    "actions": [],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": []
+  }
+}

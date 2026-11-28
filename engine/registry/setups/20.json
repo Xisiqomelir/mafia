@@ -1,0 +1,41 @@
+{
+  "playerCount": 20,
+  "variants": [
+    {
+      "id": "20A",
+      "weight": 1,
+      "roles": {
+        "cop": 2,
+        "doctor": 1,
+        "town_tracker": 1,
+        "town_jailkeep": 1,
+        "bulletproof_townie": 1,
+        "vengeful_townie": 1,
+        "dayvig": 1,
+        "mafia_goon": 3,
+        "godfather": 1,
+        "mafia_roleblocker": 1,
+        "townie": 7
+      }
+    },
+    {
+      "id": "20B",
+      "weight": 1,
+      "roles": {
+        "cop": 1,
+        "doctor": 2,
+        "town_tracker": 2,
+        "town_jailkeep": 1,
+        "bulletproof_townie": 1,
+        "miller": 1,
+        "vengeful_townie": 1,
+        "dayvig": 1,
+        "mafia_goon": 2,
+        "godfather": 1,
+        "mafia_roleblocker": 1,
+        "serial_killer": 1,
+        "townie": 5
+      }
+    }
+  ]
+}

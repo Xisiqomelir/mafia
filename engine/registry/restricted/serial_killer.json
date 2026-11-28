@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "serial_killer",
+  "name": "Serial Killer",
+  "alignment": "independent",
+  "participation": "active",
+  "secretExistence": true,
+  "cardAsset": "serial_killer.png",
+  "playerView": {
+    "name": "Serial Killer",
+    "alignment": "independent",
+    "description": "Each night, choose another player to kill. You are immune to night kills and roleblocking, but can be jailed. You cannot be tracked. Investigations return Not Town.",
+    "objective": "Survive till the end. You win all one-on-one endgames."
+  },
+  "mechanics": {
+    "copResult": "Not Town",
+    "nightKillImmune": true,
+    "untrackable": true,
+    "actions": [
+      {
+        "id": "kill",
+        "phase": "night",
+        "target": "living_other",
+        "allowAbstain": true,
+        "blockable": false,
+        "jailable": true,
+        "timeout": "random_legal_target",
+        "graceSeconds": 10
+      }
+    ],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": [
+      "townie",
+      "bulletproof_townie",
+      "miller"
+    ]
+  }
+}

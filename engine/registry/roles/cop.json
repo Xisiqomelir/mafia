@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "cop",
+  "name": "Cop",
+  "alignment": "town",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "cop.png",
+  "playerView": {
+    "name": "Cop",
+    "alignment": "town",
+    "description": "Investigate a target and find out their alignment",
+    "objective": "Eliminate all threats to Town."
+  },
+  "mechanics": {
+    "copResult": "Town",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [
+      {
+        "id": "investigate",
+        "phase": "night",
+        "target": "living_other",
+        "allowAbstain": true,
+        "blockable": true,
+        "jailable": true,
+        "timeout": "random_legal_target",
+        "graceSeconds": 10,
+        "blockedMessage": "You were unable to investigate",
+        "successMessage": "{target} is {result}."
+      }
+    ],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": []
+  }
+}

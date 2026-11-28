@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "town_jailkeep",
+  "name": "Town Jailkeep",
+  "alignment": "town",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "town_jailkeep.png",
+  "playerView": {
+    "name": "Town Jailkeep",
+    "alignment": "town",
+    "description": "Each night, jail another player, preventing all night actions originating from or targeting that player.",
+    "objective": "Eliminate all threats to Town."
+  },
+  "mechanics": {
+    "copResult": "Town",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [
+      {
+        "id": "jail",
+        "phase": "night",
+        "target": "living_other",
+        "allowAbstain": true,
+        "blockable": true,
+        "jailable": true,
+        "timeout": "random_legal_target",
+        "graceSeconds": 10,
+        "priority": 1,
+        "preventIncoming": true,
+        "preventOutgoing": true
+      }
+    ],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": []
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "observer",
+  "name": "Observer",
+  "alignment": "observer",
+  "participation": "observer",
+  "secretExistence": false,
+  "cardAsset": "observer.png",
+  "playerView": {
+    "name": "Observer",
+    "alignment": "observer",
+    "description": "Watch the game without influencing it. Predict whether each lynched player is Town or Not Town, and predict the Mafia’s intended night-kill target. The highest score wins the Observer Championship.",
+    "objective": "Earn the highest prediction score."
+  },
+  "mechanics": {
+    "copResult": null,
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [
+      {
+        "id": "predict_lynch",
+        "phase": "before_lynch_reveal",
+        "choices": [
+          "Town",
+          "Not Town"
+        ],
+        "durationSeconds": 30,
+        "points": 1,
+        "timeout": "no_score"
+      },
+      {
+        "id": "predict_mafia_target",
+        "phase": "night",
+        "target": "living_player",
+        "lockBeforeDay": true,
+        "points": 3,
+        "timeout": "no_score"
+      }
+    ],
+    "canVote": false,
+    "countsForVictory": false,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": [],
+    "canObserve": true,
+    "championshipEligible": true
+  }
+}

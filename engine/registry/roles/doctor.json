@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "doctor",
+  "name": "Doctor",
+  "alignment": "town",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "doctor.png",
+  "playerView": {
+    "name": "Doctor",
+    "alignment": "town",
+    "description": "Each night, protect another player from all night kills. You cannot protect the same target on consecutive nights. Choosing a different target resets the restriction.",
+    "objective": "Eliminate all threats to Town."
+  },
+  "mechanics": {
+    "copResult": "Town",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [
+      {
+        "id": "protect",
+        "phase": "night",
+        "target": "living_other",
+        "allowAbstain": true,
+        "blockable": true,
+        "jailable": true,
+        "timeout": "random_legal_target",
+        "graceSeconds": 10,
+        "preventAllNightKills": true,
+        "forbidPreviousNightTarget": true,
+        "blockedMessage": "You were unable to treat",
+        "successMessage": "You treated {target}."
+      }
+    ],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": []
+  }
+}

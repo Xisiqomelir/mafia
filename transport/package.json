@@ -1,0 +1,19 @@
+{
+  "name": "mafia-transport",
+  "private": true,
+  "type": "module",
+  "version": "0.8.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "ws": "8.23.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test ui/ui.test.mjs",
+    "test:http": "node smoke.mjs",
+    "test:ws": "node ws-test.mjs"
+  },
+  "license": "GPL-2.0-only"
+}

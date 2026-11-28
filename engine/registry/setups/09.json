@@ -1,0 +1,46 @@
+{
+  "playerCount": 9,
+  "variants": [
+    {
+      "id": "09A",
+      "weight": 1,
+      "roles": {
+        "cop": 1,
+        "doctor": 1,
+        "mafia_goon": 1,
+        "mafia_roleblocker": 1,
+        "townie": 5
+      }
+    },
+    {
+      "id": "09B",
+      "weight": 1,
+      "roles": {
+        "doctor": 1,
+        "town_tracker": 1,
+        "mafia_goon": 2,
+        "townie": 5
+      }
+    },
+    {
+      "id": "09C",
+      "weight": 1,
+      "roles": {
+        "town_jailkeep": 1,
+        "mafia_goon": 2,
+        "townie": 6
+      }
+    },
+    {
+      "id": "09D",
+      "weight": 1,
+      "roles": {
+        "town_jailkeep": 1,
+        "doctor": 1,
+        "mafia_goon": 1,
+        "mafia_roleblocker": 1,
+        "townie": 5
+      }
+    }
+  ]
+}

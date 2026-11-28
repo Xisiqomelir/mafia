@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "vengeful_townie",
+  "name": "Vengeful Townie",
+  "alignment": "town",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "vengeful_townie.png",
+  "playerView": {
+    "name": "Vengeful Townie",
+    "alignment": "town",
+    "description": "If lynched, you must choose a living player to kill. This ends the day. You cannot retaliate after a night kill or a daytime shot.",
+    "objective": "Eliminate all threats to Town."
+  },
+  "mechanics": {
+    "copResult": "Town",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [
+      {
+        "id": "retaliate",
+        "phase": "on_lynched",
+        "target": "living_other",
+        "allowAbstain": false,
+        "timeout": "random_legal_target",
+        "graceSeconds": 10,
+        "endsDay": true
+      }
+    ],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": false,
+    "privateFactionChat": [],
+    "fakeclaimCandidates": []
+  }
+}

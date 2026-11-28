@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "mafia_goon",
+  "name": "Mafia Goon",
+  "alignment": "mafia",
+  "participation": "active",
+  "secretExistence": false,
+  "cardAsset": "mafia_goon.png",
+  "playerView": {
+    "name": "Mafia Goon",
+    "alignment": "mafia",
+    "description": "You know your Mafia teammates and can chat privately with them during day and night. Your faction has one shared kill each night, performed by a designated member.",
+    "objective": "Become the majority."
+  },
+  "mechanics": {
+    "copResult": "Mafia",
+    "nightKillImmune": false,
+    "untrackable": false,
+    "actions": [],
+    "canVote": true,
+    "countsForVictory": true,
+    "canPerformFactionalKill": true,
+    "privateFactionChat": [
+      "day",
+      "night"
+    ],
+    "fakeclaimCandidates": [
+      "townie",
+      "bulletproof_townie",
+      "miller"
+    ]
+  }
+}

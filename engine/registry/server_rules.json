@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "serverOnly": true,
+  "mafiaFactionalKill": {
+    "perNight": 1,
+    "actor": "designated_living_mafia",
+    "target": "living_non_mafia",
+    "blockable": true,
+    "jailable": true,
+    "allowAbstain": true,
+    "graceSeconds": 10,
+    "timeout": "random_legal_selection",
+    "reassignIfBlocked": false
+  },
+  "nightResolution": [
+    "jailkeep",
+    "roleblock",
+    "doctor",
+    "night_kill_immunity",
+    "simultaneous_kills",
+    "cop",
+    "tracker"
+  ],
+  "nightKilledActorsStillResolve": true,
+  "deathReveal": true,
+  "claims": {
+    "publicLedger": false,
+    "showCard": false,
+    "fakeclaimsPrivate": true
+  },
+  "observer": {
+    "lynchPredictionSeconds": 10,
+    "lynchPoints": 1,
+    "nightPoints": 3,
+    "nightScoring": "intended_mafia_target_even_if_prevented",
+    "nightScoreDisclosure": "game_end",
+    "eliminatedPlayersEligible": false,
+    "ties": "joint_champions",
+    "mobJusticePoints": 3,
+    "daytimeNightPrediction": true
+  },
+  "concealment": {
+    "publicSetupCounts": false,
+    "publicRoleCatalogue": false,
+    "nightDeathAttribution": "flavour_only_no_structured_cause",
+    "publicPendingActionCounts": false,
+    "roleAssetAccess": "authorized_endpoint_only"
+  },
+  "provisional": [
+    "Multiple jails and mutual roleblocks resolve simultaneously within priority tier",
+    "Doctor abstention clears previous target; blocked submission still counts",
+    "Faction votes select actor-target pair by plurality, random tie break",
+    "No points for faction abstention",
+    "Hidden role revealed on death or victory"
+  ],
+  "timers": {
+    "dayDiscussionSeconds": 180,
+    "dayVotingSeconds": 30,
+    "nightActionSeconds": 60,
+    "warningSeconds": 10,
+    "pregameSeconds": 60
+  },
+  "voting": {
+    "method": "absolute_majority",
+    "noMajorityOutcome": "no_lynch",
+    "allowNoLynch": true
+  },
+  "victory": {
+    "town": "all_threats_eliminated",
+    "mafia": "majority_or_parity_without_independent",
+    "independent": "sole_survivor_or_one_vs_one",
+    "draw": "zero_living_or_unanimous_three_way_jailkeep_mafia_sk_stalemate"
+  },
+  "setupSelection": {
+    "source": "registry/setups",
+    "weightedRandom": true,
+    "hostBlind": true,
+    "allowChangeSeatsBeforeRosterLock": true,
+    "defaultWeights": "equal provisional",
+    "publicMetadata": "supported active counts only"
+  },
+  "mobJustice": {
+    "triggerConsecutiveNoLynch": 3,
+    "warningAt": 2,
+    "target": "uniform_living_active",
+    "continuesDay": true,
+    "resetOnLynchOrDayvig": true,
+    "observerPredictionsAfter": 2
+  },
+  "lynchReveal": {
+    "seconds": 3,
+    "text": "They were...",
+    "withholdRoleUntilDeadline": true
+  },
+  "nightPlanning": {
+    "enabledIn": [
+      "day",
+      "vote",
+      "vote_warning"
+    ],
+    "resolveOnlyAtNight": true,
+    "reviseUntilResolution": true,
+    "invalidatedTargets": "clear_and_request_reselection",
+    "endEarlyWhenReady": true
+  },
+  "cinematics": {
+    "openingSeconds": 5,
+    "victoryTextSeconds": 7,
+    "victoryTotalSeconds": 20,
+    "deadFactionMembersWin": true
+  }
+}
