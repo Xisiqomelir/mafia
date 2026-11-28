@@ -2,12 +2,12 @@
   "name": "mafia-engine",
   "private": true,
   "type": "module",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
-    "test": "node --test engine.test.mjs narrative.test.mjs cinema.test.mjs recruitment.test.mjs pacing.test.mjs ending.test.mjs v08.test.mjs",
+    "test": "node --test engine.test.mjs narrative.test.mjs cinema.test.mjs recruitment.test.mjs pacing.test.mjs ending.test.mjs v08.test.mjs v09.test.mjs",
     "test:all": "node --test"
   },
   "license": "GPL-2.0-only"

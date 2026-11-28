@@ -20,7 +20,7 @@ def run():
     if proc.poll() is not None: raise RuntimeError(proc.stderr.read().decode())
     try:
      with urllib.request.urlopen(URL,timeout=1) as resp:
-      html=resp.read().decode(); assert 'MAFIA v0.8.0' in html; assert 'ui.' in html; assert 'no-store' in resp.headers['Cache-Control'];break
+      html=resp.read().decode(); assert 'MAFIA v0.9.0' in html; assert 'ui.' in html; assert 'no-store' in resp.headers['Cache-Control'];break
     except OSError:time.sleep(.1)
    else:raise RuntimeError('Server did not start')
    with sync_playwright() as p:
@@ -54,7 +54,10 @@ def run():
     assert page.locator('.playerStatus').evaluate('el=>getComputedStyle(el).color')=='rgb(101, 219, 157)'
     assert float(page.locator('.identity h1').evaluate('el=>getComputedStyle(el).fontSize').removesuffix('px'))>=26
     assert 'Investigate a target and find out their alignment' in page.locator('#roleDetails').inner_text()
-    assert 'MAFIA v0.8.0' in page.locator('footer').inner_text()
+    assert 'MAFIA v0.9.0' in page.locator('footer').inner_text()
+    first_card=page.locator('.cardart').get_attribute('src');assert '?game=' in first_card
+    first_game=state(contexts[1])['game']['gameId']
+    assert first_game in first_card
     scripts=page.locator('script[src]').evaluate_all('(els)=>els.map(x=>x.getAttribute("src"))');assert scripts[0].startswith('/mafia/ui.') and scripts[0]!='/mafia/ui.js'
     print('PASS: real Chromium mobile DOM: late-arriving intro, 26px+ name, green ALIVE, exact Cop wording, versioned assets, build footer',flush=True)
     def day(s):s.update(phase='day',day=1,deadline=int(time.time()*1000)+180000,votes={},voteOrder=[],actions={},preferences={},predictions={},queuedActions={},queuedPreferences={},queuedPredictions={},events=[],winner=None)
@@ -65,8 +68,11 @@ def run():
     assert state(contexts[1])['game']['phase']=='day';assert not state(contexts[0])['game']['me'].get('actions');assert not state(contexts[2])['game']['me']['actions']
     cmd(contexts[0],'predict',target=ids[2]);cmd(contexts[4],'action',kind='protect',target=ids[2]);cmd(contexts[5],'faction',actor=ids[5],target=ids[2])
     for c in contexts[1:4]:cmd(c,'vote',target='NO_LYNCH')
-    for _ in range(30):
-     if state(contexts[1])['game']['day']==2:break
+    page.locator('#cinemaOverlay').wait_for(state='visible',timeout=6000)
+    assert 'It is morning...' in page.locator('#cinemaOverlay').inner_text()
+    page.get_by_text('No one died during the night.',exact=True).wait_for(state='visible',timeout=5000)
+    for _ in range(65):
+     if state(contexts[1])['game']['day']==2 and state(contexts[1])['game']['phase']=='day':break
      time.sleep(.1)
     v=state(contexts[1])['game'];assert v['day']==2 and v['phase']=='day';assert v['me']['reports'][0]['message']=='Player 4 is Town.'
     page.reload(wait_until='domcontentloaded');page.locator('.copTown').wait_for(state='visible');assert page.locator('.copTown').evaluate('el=>getComputedStyle(el).color')=='rgb(130, 186, 255)';assert not page.locator('#action-investigate .submitted').count()
@@ -85,6 +91,28 @@ def run():
     edit(last_slot);page.reload(wait_until='domcontentloaded');page.locator('#bookendOverlay').wait_for(state='visible');assert 'DRAW' in page.locator('#bookendOverlay').inner_text();page.locator('#bookendOverlay').wait_for(state='detached',timeout=5000);assert page.locator('.finalGallery .finalCard').count()==5
     dead=contexts[2].new_page();dead.goto(URL);dead.locator('.status-dead').wait_for();assert dead.locator('.status-dead').evaluate('el=>getComputedStyle(el).color')=='rgb(255, 129, 137)'
     observer=contexts[0].new_page();observer.goto(URL);observer.locator('.status-observer').wait_for();assert observer.locator('.status-observer').evaluate('el=>getComputedStyle(el).color')=='rgb(184, 196, 212)'
+    # Retain the actual browser page and cookies across two rematches.
+    previous=first_game
+    for i in range(2):
+     cmd(contexts[0],'rematch')
+     for id in ids[1:]:cmd(contexts[0],'nominate',target=id)
+     cmd(contexts[0],'start')
+     def force_distinct_role(s):
+      # Test fixture only: ensure the same client sees deliberately different artwork.
+      target=next(p for p in s['players'] if p['id']==ids[1]);target['role']='mafia_goon' if i==0 else 'cop'
+     edit(force_distinct_role)
+     fresh=state(contexts[1])['game']['gameId'];assert fresh!=previous
+     page.locator(f'.cardart[src*="{fresh}"]').wait_for(state='attached',timeout=10000)
+     page.wait_for_function('()=>{const im=document.querySelector(".cardart");return im&&im.complete&&im.naturalWidth>0}')
+     img=page.locator('.cardart').get_attribute('src');assert fresh in img and previous not in img
+     expected='mafia_goon' if i==0 else 'cop'
+     assert contexts[1].request.get(BASE+img).body()==(ROOT/'engine/private/cards'/f'{expected}.png').read_bytes()
+     assert contexts[1].request.get(BASE+'/mafia/api/my-card?game='+previous).status==409
+     previous=fresh
+     if i==0:
+      def finish_fixture(s):s.update(phase='game_over',deadline=None,winner='town',endedAt=int(time.time()*1000)-20000)
+      edit(finish_fixture)
+    print('PASS: two live-page rematches, same sessions, distinct game-scoped artwork URLs and image bytes',flush=True)
     assert not errors,errors
     print('PASS: real browser unanimous draw cinematic, permanent gallery, red DEAD and silver OBSERVER; no JavaScript page errors',flush=True)
     browser.close()

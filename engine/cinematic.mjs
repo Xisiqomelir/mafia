@@ -10,13 +10,30 @@ export class Engine extends Base {
     super.kill(id,flavour);
     (this.s.pendingCinema??=[]).push({index:this.s.events.length-1,skipSuspense:this.s.phase==='lynch_reveal'});
   }
+  resolve(){
+    // The authoritative resolver still commits the complete night atomically.
+    this.morningNight=this.s.day;
+    try{return super.resolve();}finally{delete this.morningNight;}
+  }
   phase(p,secs){
-    if(this.s.pendingCinema?.length && p!=='cinematic'){
+    const morning=this.morningNight!==undefined|| (this.s.phase==='briefing'&&p==='day');
+    if((morning||this.s.pendingCinema?.length) && p!=='cinematic'){
+      const queue=(this.s.pendingCinema??=[]).splice(0);
       this.s.cinemaNext={phase:p,seconds:secs};
-      this.s.cinema={queue:this.s.pendingCinema.splice(0),position:0,stage:'suspense'};
+      this.s.cinema={queue,position:0,stage:'suspense'};
+      if(morning){
+        const first=this.morningNight===undefined;
+        this.s.cinema.morning={day:first?this.s.day:this.morningNight+1,count:queue.length,first};
+        this.s.cinema.stage='morning';this.s.phase='cinematic';this.s.deadline=this.now()+4000;return;
+      }
       this.startCinema();return;
     }
     super.phase(p,secs);
+  }
+  /* continuation is kept separate from presentation so the next full timer starts here. */
+  finishCinema(){
+    const next=this.s.cinemaNext;delete this.s.cinema;delete this.s.cinemaNext;
+    super.phase(next.phase,next.seconds);return true;
   }
   startCinema(){
     const c=this.s.cinema, item=c.queue[c.position];
@@ -27,17 +44,15 @@ export class Engine extends Base {
     if(this.s.phase!=='cinematic')return super.tick();
     if(this.now()<this.s.deadline)return false;
     const c=this.s.cinema;
+    if(c.stage==='morning'){if(c.queue.length){this.startCinema();return true;}return this.finishCinema();}
     if(c.stage==='suspense'){c.stage='card';this.s.deadline=this.now()+7000;return true;}
     if(++c.position<c.queue.length){this.startCinema();return true;}
-    const next=this.s.cinemaNext;delete this.s.cinema;delete this.s.cinemaNext;
-    // The base phase method normally suppresses victory checks when entering mandatory retaliation.
-    // The pending continuation was computed by the base engine after all atomic deaths.
-    super.phase(next.phase,next.seconds);return true;
+    return this.finishCinema();
   }
   view(id){
     const v=super.view(id),c=this.s.cinema;
     if(c){
-      const item=c.queue[c.position],event=this.s.events[item.index];
+      const item=c.queue[c.position],event=item?this.s.events[item.index]:null;
       const hidden=new Set(c.queue.slice(c.position+(c.stage==='card'?1:0)).map(x=>x.index));
       const hiddenIds=new Set([...hidden].map(i=>this.s.events[i].id));
       v.events=v.events.filter((_,i)=>!hidden.has(i));
@@ -45,6 +60,7 @@ export class Engine extends Base {
       if(hiddenIds.has(id))v.me.alive=true;
       // Reports and scores may indirectly expose pending death/role information.
       delete v.me.reports;v.leaderboard=[];delete v.team;delete v.chat;delete v.preferences;
+      if(c.stage==='morning'){v.morning={...c.morning,startsAt:this.s.deadline-4000,endsAt:this.s.deadline};return v;}
       v.cinematic={id:event.id,flavour:event.flavour??this.deathText(event),stage:c.stage,startsAt:this.s.deadline-(c.stage==='card'?7000:3000),endsAt:this.s.deadline,letterOffsetsMs:[...REVEAL_LETTERS]};
       if(c.stage==='card')Object.assign(v.cinematic,{role:event.role,alignment:event.alignment});
     }

@@ -4,7 +4,7 @@
 
 MAFIA automates the moderator while players discuss, bluff and vote over Zoom, Discord or in person. The server selects a concealed setup, distributes private role cards, adjudicates night actions, runs an observer prediction competition, and presents cinematic deaths and faction victories. No player accounts, client installation, audio or external database server are required.
 
-**Release:** 0.8.0.
+**Release:** 0.9.0.
 
 > Operator/developer spoiler warning: the engine and role registry contain hidden mechanics and possible setups. The application does not expose them to players during a live game. Access to the repository does not make a live game's random assignments public, but anyone who reads the source can learn its possible roles and setups.
 
@@ -20,9 +20,11 @@ The game uses traditional Mafia terminology. The default discussion, voting and 
 
 ## 2. Gameplay features
 
+- Every morning starts with a four-second server-controlled announcement. Day 1 opens with “The city awakens”; later mornings announce the number of night casualties (including zero). Individual death reveals then retain the three-second suspense and seven-second card presentation. Discussion starts with its full configured timer after the cinematic; a terminal night shows the morning and every casualty before the victory ending.
+- Each game start creates an opaque game-instance ID, so rematches keep lobby/session identity without reusing role-art URLs. Private, revealed and winner artwork is scoped to the new game; a stale game-scoped request is rejected.
 - Cop description: `Investigate a target and find out their alignment`.
 - During play, action controls and public information appear before the private role artwork; private reports remain easy to find near the top. The briefing still showcases the artwork.
-- Living players can submit personal night actions and Mafia kill preferences during discussion, voting or voting warning. The server records them privately for the **next** night, not the current day. They count as submitted and may be revised until night resolves. Any target or designated killer eliminated before resolution is invalidated, with a private prompt to choose again. The ordinary timeout rule still applies if no valid replacement is submitted. Queue entries do not carry over into a second night.
+- Living players can submit personal night actions and Mafia kill preferences during discussion, voting or voting warning. The server records them privately for the **next** night, not the current day. They count as submitted and may be revised until night resolves. Any target or designated killer eliminated before resolution is invalidated, with a private prompt to choose again. The ordinary timeout rule still applies if no valid replacement is submitted. Queue entries do not carry over into a second night. In-progress taps and selection controls are protected briefly against same-day live refreshes. A late planning submission may cross discussion, voting and voting warning within the same game and day, but may not cross into another game, day or the night.
 - Observers can pre-submit their next-night Mafia target prediction during the day too, so a fully pre-locked night does not eliminate the chance to participate. A prediction invalidated by a daytime death is discarded; observer submissions never delay resolution.
 - A special, negotiated three-way draw is possible only with precisely one living Town Jailkeep, one living Mafia member and the independent killer. During a day with three living players, each may privately agree to a draw or withdraw agreement. The prompt is generic and is displayed in every three-survivor day; the server checks the exact hidden configuration only when all three agree. The game does not automatically end merely because this configuration exists. Agreement resets when the next day begins or a new discussion starts after Mob Justice. Without unanimous eligible agreement, normal gameplay and Mob Justice still apply. Zero survivors also results in a draw. Both draws use a dedicated 20-second ending; the negotiated version acknowledges that the survivors are alive.
 - All faction members win with their faction, whether alive or dead. Every victory ending has seven seconds of narrative, then up to 13 seconds of equally divided winner-card slots, or a draw declaration; the permanent results appear at 20 seconds.
@@ -89,7 +91,7 @@ The proxy can temporarily return 503 until MAFIA is installed.
 
 ## 5. Installation
 
-From a ZIP release, extract the entire `mafia-v08` directory. From a Git clone, use the repository root. Run the following from that directory:
+From a ZIP release, extract the entire `mafia-v09` directory. From a Git clone, use the repository root. Run the following from that directory:
 
 ```bash
 sudo bash install.sh https://YOUR-DOMAIN
@@ -125,7 +127,7 @@ sudo bash /opt/mafia/app/deploy/verify.sh https://YOUR-DOMAIN
 sudo node /opt/mafia/app/transport/verify-live.mjs https://YOUR-DOMAIN
 ```
 
-The successful production installer prints `MAFIA v0.8.0 online ... (local and public HTTP/WS verified)` only after those checks pass. Browse to `/mafia/` and check the footer for `MAFIA v0.8.0`.
+The successful production installer prints `MAFIA v0.9.0 online ... (local and public HTTP/WS verified)` only after those checks pass. Browse to `/mafia/` and check the footer for `MAFIA v0.9.0`.
 
 ## 6. Local development (no systemd or Apache)
 
@@ -161,7 +163,7 @@ node transport/release-smoke.mjs
 node transport/ws-test.mjs
 ```
 
-The release smoke test exercises a newly assembled standalone app over real authenticated HTTP, checks the versioned asset bytes and private card authorization, submits day-locked actions and observes the night resolution, and tests the negotiated draw. The WebSocket test needs the installed `ws` dependency and opens 50 isolated test clients on a local test port. All use temporary databases; no live game is modified. The optional extended engine stress suite can be run with `npm run test:all --prefix engine` (includes 860 simulated games ; it is not a faction balance benchmark).
+The release smoke test exercises a newly assembled standalone app over real authenticated HTTP, checks the versioned asset bytes and private card authorization, submits day-locked actions and observes the night resolution, and tests the negotiated draw, same-day submission races, and two rematches using the same sessions (three game IDs and private image bytes). The WebSocket test needs the installed `ws` dependency and opens 50 isolated test clients on a local test port. All use temporary databases; no live game is modified. The optional extended engine stress suite can be run with `npm run test:all --prefix engine` (includes 860 simulated games ; it is not a faction balance benchmark).
 
 For a real mobile-sized browser acceptance test, optionally install Python 3, Playwright and Chromium. For example:
 
@@ -173,14 +175,14 @@ python -m playwright install chromium
 python tests/browser_test.py
 ```
 
-Use `CHROMIUM_PATH=/usr/bin/chromium` to select a system browser. The browser test uses a separate local test server and temporary database, including deterministic test fixtures. It requires an environment that permits browser navigation to loopback. It verifies the late-arrival intro, computed header styles, placement of artwork, action submission, draw overlay and final results. `HTTP_ONLY_TEST=1` is used by this test only; it does not certify real WebSocket behaviour. The included GitHub Actions workflow runs the normal engine, UI, HTTP and WebSocket tests on Node 22.
+Use `CHROMIUM_PATH=/usr/bin/chromium` to select a system browser. The browser test uses a separate local test server and temporary database, including deterministic test fixtures. It requires an environment that permits browser navigation to loopback. It verifies the late-arrival intro, computed header styles, placement of artwork, action submission, morning announcement, draw overlay, final results and game-scoped artwork across two same-page rematches. `HTTP_ONLY_TEST=1` is used by this test only; it does not certify real WebSocket behaviour. The included GitHub Actions workflow runs the normal engine, UI, HTTP and WebSocket tests on Node 22.
 
 See `TEST-RESULTS.md` for the checks actually performed while packaging this release and the remaining acceptance work.
 
 ## 8. Architecture and files
 
 ```text
-mafia-v08/
+mafia-v09/
 ├── README.md
 ├── install.sh                    # Linux/systemd installer
 ├── engine/
@@ -288,6 +290,6 @@ Close all active lobbies before updating. From the updated source directory, run
 sudo bash install.sh https://YOUR-DOMAIN
 ```
 
-If you use a custom port, supply the same `MAFIA_PORT` setting as during installation. The installer stages and tests the application, backs up the existing service and SQLite data, replaces the application and verifies the local and public HTTP/WebSocket endpoints. It attempts rollback if deployment verification fails. Backups under `/root/mafia-v08-backup-*` are not automatically pruned.
+If you use a custom port, supply the same `MAFIA_PORT` setting as during installation. The installer stages and tests the application, backs up the existing service and SQLite data, replaces the application and verifies the local and public HTTP/WebSocket endpoints. It attempts rollback if deployment verification fails. Backups under `/root/mafia-v09-backup-*` are not automatically pruned.
 
 Reload the game page and verify the displayed build version. Content-addressed JavaScript and CSS URLs automatically invalidate outdated frontend assets.

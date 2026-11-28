@@ -9,7 +9,7 @@ const port=Number(process.env.PORT||3211);
 const origin=process.env.PUBLIC_ORIGIN||`http://127.0.0.1:${port}`;
 const engineDir=resolve(process.env.ENGINE_DIR||fileURLToPath(new URL('../engine/',import.meta.url)));
 const {Engine,DEFAULTS}=await import(pathToFileURL(engineDir+'/ending.mjs'));
-const build='0.8.0';
+const build='0.9.0';
 const digest=b=>createHash('sha256').update(b).digest('hex').slice(0,16);
 const js=readFileSync(new URL('./ui/ui.js',import.meta.url)),css=readFileSync(new URL('./ui/ui.css',import.meta.url));
 const jsName=`ui.${digest(js)}.js`,cssName=`ui.${digest(css)}.css`;
@@ -35,10 +35,10 @@ function cleanup(){run('DELETE FROM rooms WHERE expires<=?',Date.now());for(cons
 const commands={configure:(e,id,d)=>e.configure(id,d.useDefaults===true?DEFAULTS:d.timers,d.seats),setSeats:(e,id,d)=>e.setSeats(id,d.seats),cancelNomination:(e,id)=>e.cancelNomination(id),nominate:(e,id,d)=>e.nominate(id,d.target),removeRecruit:(e,id,d)=>e.removeRecruit(id,d.target),rematch:(e,id,d)=>e.rematch(id,all('SELECT id FROM sessions WHERE code=?',d.serverCode).map(x=>x.id)),start:(e,id)=>e.start(id),vote:(e,id,d)=>e.vote(id,d.target),action:(e,id,d)=>e.action(id,d.kind,d.target),faction:(e,id,d)=>e.faction(id,d.actor,d.target),predict:(e,id,d)=>e.predict(id,d.target),predictMob:(e,id,d)=>e.predictMob(id,d.target),message:(e,id,d)=>e.message(id,d.text),shoot:(e,id,d)=>e.shoot(id,d.target),retaliate:(e,id,d)=>e.retaliate(id,d.target),agreeDraw:(e,id,d)=>e.agreeDraw(id,d.agree)};
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
 async function body(req){let b='';for await(const c of req){b+=c;if(Buffer.byteLength(b)>8192)throw Error('Too large');}const d=JSON.parse(b);if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Invalid');return d;}
-const server=http.createServer(async(req,res)=>{try{const path=new URL(req.url,origin).pathname;if(!path.startsWith(BASE))return json(res,404,{error:'Not found'});const route=path.slice(BASE.length);let p=session(req);
+const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,origin),path=url.pathname;if(!path.startsWith(BASE))return json(res,404,{error:'Not found'});const route=path.slice(BASE.length);let p=session(req);
 if(req.method==='GET'&&route==='api/state'){if(p)advance(p.code);return json(res,200,{state:p?view(p):null});}
-if(req.method==='GET'&&route.startsWith('api/revealed-card/')){if(!p)return json(res,401,{error:'Session expired'});const e=engine(room(p.code));let asset;try{asset=e.revealedCard(p.id,route.slice('api/revealed-card/'.length));}catch{return json(res,404,{error:'Card unavailable'});}const image=readFileSync(resolve(engineDir,'private/cards',asset));res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});return res.end(image);}
-if(req.method==='GET'&&route==='api/my-card'){if(!p)return json(res,401,{error:'Session expired'});const e=engine(room(p.code));let asset;try{asset=e.cardAsset(p.id);}catch{return json(res,409,{error:'Card unavailable'});}const image=readFileSync(resolve(engineDir,'private/cards',asset));res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});return res.end(image);}
+if(req.method==='GET'&&route.startsWith('api/revealed-card/')){if(!p)return json(res,401,{error:'Session expired'});const e=engine(room(p.code));const game=url.searchParams.get('game');if(game!==null&&game!==e.view(p.id).gameId)return json(res,409,{error:'Game changed'});let asset;try{asset=e.revealedCard(p.id,route.slice('api/revealed-card/'.length));}catch{return json(res,404,{error:'Card unavailable'});}const image=readFileSync(resolve(engineDir,'private/cards',asset));res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});return res.end(image);}
+if(req.method==='GET'&&route==='api/my-card'){if(!p)return json(res,401,{error:'Session expired'});const e=engine(room(p.code));const game=url.searchParams.get('game');if(game!==null&&game!==e.view(p.id).gameId)return json(res,409,{error:'Game changed'});let asset;try{asset=e.cardAsset(p.id);}catch{return json(res,409,{error:'Card unavailable'});}const image=readFileSync(resolve(engineDir,'private/cards',asset));res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});return res.end(image);}
 if(['GET','HEAD'].includes(req.method)&&assets.has(route)){const a=assets.get(route);res.writeHead(200,{'Content-Type':a.type+'; charset=utf-8','Cache-Control':a.immutable?'public, max-age=31536000, immutable':'no-cache, no-store, must-revalidate','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; connect-src 'self' wss: ws:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});return res.end(req.method==='HEAD'?undefined:a.body);}
 if(req.method!=='POST'||req.headers.origin!==origin||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Forbidden'});
 const d=await body(req);p=session(req);
@@ -47,7 +47,14 @@ if(!p)return json(res,401,{error:'Session expired'});
 if(route==='api/leave'){const r=room(p.code),e=engine(r);if(e.s.phase!=='game_over'||e.s.host===p.id)return json(res,403,{error:'Only non-hosts may leave a completed game'});run('DELETE FROM sessions WHERE id=?',p.id);res.setHeader('Set-Cookie',cookie('',0));broadcast(p.code);return json(res,200,{state:null});}
 if(route==='api/destroy'){const r=room(p.code);if(engine(r).snapshot().host!==p.id)return json(res,403,{error:'Forbidden'});run('DELETE FROM rooms WHERE code=?',p.code);res.setHeader('Set-Cookie',cookie('',0));broadcast(p.code);return json(res,200,{state:null});}
 if(route!=='api/command'||!Object.hasOwn(commands,d.command))return json(res,404,{error:'Not found'});
-advance(p.code);const r=room(p.code);if(d.phaseVersion!==r.phase_version)return json(res,409,{error:'Phase changed',state:view(p)});const e=engine(r);commands[d.command](e,p.id,{...d,serverCode:p.code});tx(()=>save(r,e));broadcast(p.code);return json(res,200,{state:view(p)});
+advance(p.code);const r=room(p.code),e=engine(r);const current=e.view(p.id);
+// A planning submission may cross day -> vote -> warning, but never night,
+// a new day, or a rematch. Other commands retain strict phase-version checks.
+const planning=['day','vote','vote_warning'];
+const sameGame=Object.hasOwn(d,'gameId')&&d.gameId===current.gameId;
+const safePlanning=Number.isInteger(d.phaseVersion)&&d.phaseVersion<r.phase_version&&['action','faction','predict'].includes(d.command)&&sameGame&&d.day===current.day&&planning.includes(d.phase)&&planning.includes(current.phase);
+if((Object.hasOwn(d,'gameId')&&!sameGame)||(d.phaseVersion!==r.phase_version&&!safePlanning))return json(res,409,{error:'Phase or game changed; please select again',state:view(p)});
+commands[d.command](e,p.id,{...d,serverCode:p.code});tx(()=>save(r,e));broadcast(p.code);return json(res,200,{state:view(p)});
 }catch(e){if(!res.headersSent)json(res,400,{error:'Invalid or unavailable action'});else res.end();}});
 server.requestTimeout=10000;server.headersTimeout=10000;
 if(process.env.HTTP_ONLY_TEST!=='1'){

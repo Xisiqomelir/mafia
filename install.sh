@@ -45,13 +45,13 @@ rm -rf "$stage/transport/node_modules"
 (cd "$stage/transport"; if [[ -f package-lock.json ]]; then npm ci --omit=dev --ignore-scripts --no-audit --no-fund; else npm install --omit=dev --ignore-scripts --no-audit --no-fund; fi)
 chown -R root:mafia "$stage"; find "$stage" -type d -exec chmod 750 {} +; find "$stage" -type f -exec chmod 640 {} +
 (cd "$stage"
-runuser -u mafia -- "$nodebin" --test "$stage/engine/engine.test.mjs" "$stage/engine/narrative.test.mjs" "$stage/engine/cinema.test.mjs" "$stage/engine/recruitment.test.mjs" "$stage/engine/pacing.test.mjs" "$stage/engine/ending.test.mjs" "$stage/engine/v08.test.mjs" "$stage/transport/ui/ui.test.mjs"
+runuser -u mafia -- "$nodebin" --test "$stage/engine/engine.test.mjs" "$stage/engine/narrative.test.mjs" "$stage/engine/cinema.test.mjs" "$stage/engine/recruitment.test.mjs" "$stage/engine/pacing.test.mjs" "$stage/engine/ending.test.mjs" "$stage/engine/v08.test.mjs" "$stage/engine/v09.test.mjs" "$stage/transport/ui/ui.test.mjs"
 runuser -u mafia -- "$nodebin" "$stage/transport/smoke.mjs"
 runuser -u mafia -- "$nodebin" "$stage/transport/release-smoke.mjs"
 runuser -u mafia -- "$nodebin" "$stage/transport/ws-test.mjs"
 )
 # Test first, then stop the service and make an offline SQLite/WAL backup.
-backup=$(mktemp -d /root/mafia-v08-backup-XXXXXXXX)
+backup=$(mktemp -d /root/mafia-v09-backup-XXXXXXXX)
 if [[ -f $unit ]]; then cp -a "$unit" "$backup/mafia.service"; fi
 if systemctl is-active --quiet mafia.service; then old_active=1; fi
 if systemctl is-enabled --quiet mafia.service; then old_enabled=1; fi
@@ -99,4 +99,4 @@ if [[ $mode != --local-only ]]; then
 fi
 systemctl is-active --quiet mafia.service; systemctl enable mafia.service
 changed=0
-if [[ $mode == --local-only ]]; then echo "MAFIA v0.8.0 installed; LOCAL verification only. Public HTTPS not verified. Backup: $backup"; else echo "MAFIA v0.8.0 online at $origin/mafia/ (local and public HTTP/WS verified). Backup: $backup"; fi
+if [[ $mode == --local-only ]]; then echo "MAFIA v0.9.0 installed; LOCAL verification only. Public HTTPS not verified. Backup: $backup"; else echo "MAFIA v0.9.0 online at $origin/mafia/ (local and public HTTP/WS verified). Backup: $backup"; fi

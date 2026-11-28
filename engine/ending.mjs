@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import {Engine as Pacing,DEFAULTS} from './pacing.mjs';
 export {DEFAULTS};
 const DAY=['day','vote','vote_warning'];
@@ -14,11 +15,11 @@ export class Engine extends Pacing {
   if(living.every(p=>votes[p.id]===true)&&isThreeWayStalemate(this.s.players)){this.s.drawReason='stalemate';this.s.winner='draw';this.s.mobPredictions={};this.s.queuedActions={};this.s.queuedPreferences={};this.s.queuedPredictions={};this.s.events.push({type:'draw',day:this.s.day,text:'The final three survivors unanimously agreed to a stalemate.'});this.phase('game_over',null);}
  }
 
- start(id){super.start(id);this.s.startedAt=this.now();this.s.nightHistory=[];this.s.auditComplete=true;}
+ start(id){super.start(id);this.s.gameId=randomUUID();this.s.startedAt=this.now();this.s.nightHistory=[];this.s.auditComplete=true;}
  markEnding(){if(this.s.phase==='game_over'&&this.s.endedAt==null){this.s.endedAt=this.now();return true;}return false;}
  phase(p,seconds){super.phase(p,seconds);this.markEnding();}
  tick(){const changed=super.tick();return this.markEnding()||changed;}
- view(id){const v=super.view(id),s=this.s;
+ view(id){const v=super.view(id),s=this.s;v.gameId=s.gameId??(s.startedAt==null?null:'legacy-'+s.startedAt);
  if(DAY.includes(v.phase)&&v.me.active&&v.me.alive&&v.players.filter(p=>p.active&&p.alive).length===3)v.me.drawAgreement=Boolean(s.drawVotes?.[id]);
  if(v.phase==='briefing')v.opening={startsAt:s.deadline-60000,endsAt:s.deadline-55000,lines:['Every city has its secrets.','Behind familiar faces lie unfamiliar intentions.','Trust is a luxury you cannot afford.','Welcome to MAFIA.']};
  if(v.phase!=='game_over')return v;

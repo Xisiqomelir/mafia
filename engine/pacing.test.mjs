@@ -18,10 +18,10 @@ test('night closes immediately only after all required personal actions and fact
  e.action('p0','protect',null);e.action('p1','investigate','p4');e.faction('p4','p4','p2');e.faction('p5','p4','p2');e.action('p5','roleblock',null);assert.equal(e.s.phase,'night');assert(!e.nightReady());e.action('p6','kill','p3');assert.equal(e.s.phase,'cinematic');assert.equal(clock(),0);assert.equal(e.s.events.filter(x=>x.type==='death').length,2);assert.equal(e.player('p1').reports[0].message,'P4 is Mafia.');assert.throws(()=>e.predict('h','p2'));
 });
 test('no personal night actions: unanimous faction submissions close night; explicit faction abstention works',()=>{
- const {e}=fixture(['townie','townie','townie','townie','mafia_goon'],'night');e.faction('p4',null,null);assert.equal(e.s.phase,'day');assert.equal(e.s.day,2);assert(e.s.events.some(x=>x.type==='peaceful_night'));
+ const {e,step}=fixture(['townie','townie','townie','townie','mafia_goon'],'night');e.faction('p4',null,null);assert.equal(e.view('h').morning.count,0);step();assert.equal(e.s.phase,'day');assert.equal(e.s.day,2);assert(e.s.events.some(x=>x.type==='peaceful_night'));
 });
 test('missing required action preserves configured night and warning deadline; final action during warning closes early',()=>{
- const {e,step,clock}=fixture(['doctor','townie','townie','townie','mafia_goon'],'night');e.faction('p4','p4','p2');assert.equal(e.tick(),false);step();assert.equal(e.s.phase,'night_warning');assert.equal(e.s.deadline-clock(),10000);e.action('p0','protect','p2');assert.equal(e.s.phase,'day');assert.equal(e.s.day,2);assert(e.s.events.some(x=>x.type==='peaceful_night'));
+ const {e,step,clock}=fixture(['doctor','townie','townie','townie','mafia_goon'],'night');e.faction('p4','p4','p2');assert.equal(e.tick(),false);step();assert.equal(e.s.phase,'night_warning');assert.equal(e.s.deadline-clock(),10000);e.action('p0','protect','p2');assert.equal(e.view('h').morning.count,0);step();assert.equal(e.s.phase,'day');assert.equal(e.s.day,2);assert(e.s.events.some(x=>x.type==='peaceful_night'));
 });
 test('warning expiry randomises if required action never arrives',()=>{
  const {e,step}=fixture(['doctor','townie','townie','townie','mafia_goon'],'night');step();assert.equal(e.s.phase,'night_warning');step();assert.notEqual(e.s.phase,'night_warning');assert.equal(e.s.actions.p0.kind,'protect');
@@ -36,5 +36,5 @@ test('mandatory Vengeful retaliation is not bypassed by parity guard',()=>{
  const {e,step}=fixture(['vengeful_townie','townie','townie','mafia_goon','mafia_roleblocker']);hammer(e,'p0',[1,3,4]);step();step();step();assert.equal(e.s.phase,'retaliation');assert.equal(e.tick(),false);e.retaliate('p0','p3');step();step();assert.equal(e.s.phase,'night');assert.equal(e.s.winner,null);
 });
 test('both night kills are resolved atomically before victory; cinema runs before final roster',()=>{
- const {e,step}=fixture(['townie','townie','townie','mafia_goon','serial_killer'],'night');e.faction('p3','p3','p0');e.action('p4','kill','p3');assert.equal(e.s.phase,'cinematic');assert.equal(e.s.events.filter(x=>x.type==='death').length,2);assert(!e.view('h').finalRoles);step();step();step();step();assert.equal(e.s.phase,'day');assert.equal(e.s.winner,null);
+ const {e,step}=fixture(['townie','townie','townie','mafia_goon','serial_killer'],'night');e.faction('p3','p3','p0');e.action('p4','kill','p3');assert.equal(e.s.phase,'cinematic');assert.equal(e.s.events.filter(x=>x.type==='death').length,2);assert(!e.view('h').finalRoles);step();step();step();step();step();assert.equal(e.s.phase,'day');assert.equal(e.s.winner,null);
 });
