@@ -218,24 +218,7 @@ sudo bash /opt/mafia/app/deploy/verify.sh https://YOUR-DOMAIN
 
 For an offline backup, stop only MAFIA, copy `/var/lib/mafia` and its unit/application version, then start it again. Protect backups: they may contain player names, private chat, roles, action history and game secrets. To remove the app from production, stop and disable the service first, remove only its own proxy rules, and decide whether to retain or securely delete its private data. Never delete unrelated `/opt` directories or Apache sites.
 
-## 10. Publishing on GitHub
-
-This archive is arranged as a repository root. No database, credentials, logs, server backups, personal deployment configuration or `node_modules` are included. The supplied `.gitignore` excludes them. Review the source and artwork before publication; the private game registry is included as source code, not as runtime public assets.
-
-```bash
-git init
-git add .
-git commit -m "Release MAFIA v0.8.0"
-git branch -M main
-# Create a repository on GitHub first, then use its actual remote URL:
-git remote add origin YOUR_GITHUB_REPOSITORY_URL
-git push -u origin main
-```
-
-On a networked development machine, `npm install --prefix transport --package-lock-only --ignore-scripts` generates the npm lockfile for the exact pinned dependency; review and commit it for reproducible CI. The software is licensed under GPL-2.0-only; the bundled artwork is separately licensed under CC BY-NC-ND 4.0. See sections 11–12 before publishing or deploying commercially.
-
-
-## 11. Licensing and commercial deployment
+## 10. Licensing and commercial deployment
 
 The software (including engine, frontend, transport, scripts, tests and original narrative text) is licensed under the GNU General Public License, version 2 only (`GPL-2.0-only`). See [LICENSE](LICENSE). Traditional Mafia game mechanics are not claimed as proprietary. Third-party dependencies retain their respective licenses; `ws` is MIT-licensed (see its installed LICENSE).
 
@@ -243,7 +226,7 @@ The original role-card artwork in `engine/private/cards/` is separately licensed
 
 Commercial use of the GPL-covered software, including advertising-supported hosting, is permitted subject to GPLv2. To use the bundled artwork commercially, obtain separate permission from its rights holder or replace it with independently licensed artwork. The official rights holder may operate and separately license the original artwork commercially. These restrictions concern protected artwork, not the underlying game rules or the software license. The project includes AI-assisted code and AI-generated illustrations; no copyright is asserted where none subsists.
 
-## 12. Supplying your own role-card artwork
+## 11. Supplying your own role-card artwork
 
 You may use an entirely different visual theme without editing the game logic. Supply one independently created or appropriately licensed image for every role below. Do not distribute edited versions of the original cards under their NoDerivatives license without separate permission.
 
