@@ -4,9 +4,9 @@
 
 MAFIA automates the moderator while players discuss, bluff and vote over Zoom, Discord or in person. The server selects a concealed setup, distributes private role cards, adjudicates night actions, runs an observer prediction competition, and presents cinematic deaths and faction victories. No player accounts, client installation, audio or external database server are required.
 
-**Release:** 0.8.0. This repository is a complete standalone release, not a patch. No older version of MAFIA is required.
+**Release:** 0.8.0.
 
-> Operator/developer spoiler warning: the engine and role registry contain hidden mechanics and possible setups. The application does not expose them to players during a live game. Publishing the repository does not make a live game's random assignments public, but anyone who reads the source can learn its possible roles and setups.
+> Operator/developer spoiler warning: the engine and role registry contain hidden mechanics and possible setups. The application does not expose them to players during a live game. Access to the repository does not make a live game's random assignments public, but anyone who reads the source can learn its possible roles and setups.
 
 ## 1. Play
 
@@ -18,13 +18,13 @@ MAFIA automates the moderator while players discuss, bluff and vote over Zoom, D
 
 The game uses traditional Mafia terminology. The default discussion, voting and night timers are 180, 30 and 60 seconds, with a 10-second warning. A majority can hammer early; no plurality lynch is performed. Three consecutive No Lynches normally trigger Mob Justice. Observer verdicts last 10 seconds. The server can close night as soon as every required player has submitted an action or explicit abstention.
 
-## 2. What's new in 0.8.0
+## 2. Gameplay features
 
 - Cop description: `Investigate a target and find out their alignment`.
 - During play, action controls and public information appear before the private role artwork; private reports remain easy to find near the top. The briefing still showcases the artwork.
 - Living players can submit personal night actions and Mafia kill preferences during discussion, voting or voting warning. The server records them privately for the **next** night, not the current day. They count as submitted and may be revised until night resolves. Any target or designated killer eliminated before resolution is invalidated, with a private prompt to choose again. The ordinary timeout rule still applies if no valid replacement is submitted. Queue entries do not carry over into a second night.
 - Observers can pre-submit their next-night Mafia target prediction during the day too, so a fully pre-locked night does not eliminate the chance to participate. A prediction invalidated by a daytime death is discarded; observer submissions never delay resolution.
-- A special, negotiated three-way draw is possible only with precisely one living Town Jailkeep, one living Mafia member and the independent killer. During a day with three living players, each may privately agree to a draw or withdraw agreement. The prompt is generic and is displayed in every three-survivor day; the server checks the exact hidden configuration only when all three agree. The game does not automatically end merely because this configuration exists. Agreement resets when the next day begins or a new discussion starts after Mob Justice. Without unanimous eligible agreement, normal gameplay and Mob Justice still apply. Zero survivors retains the original defensive draw handler. Both draws use a dedicated 20-second ending; the negotiated version acknowledges that the survivors are alive.
+- A special, negotiated three-way draw is possible only with precisely one living Town Jailkeep, one living Mafia member and the independent killer. During a day with three living players, each may privately agree to a draw or withdraw agreement. The prompt is generic and is displayed in every three-survivor day; the server checks the exact hidden configuration only when all three agree. The game does not automatically end merely because this configuration exists. Agreement resets when the next day begins or a new discussion starts after Mob Justice. Without unanimous eligible agreement, normal gameplay and Mob Justice still apply. Zero survivors also results in a draw. Both draws use a dedicated 20-second ending; the negotiated version acknowledges that the survivors are alive.
 - All faction members win with their faction, whether alive or dead. Every victory ending has seven seconds of narrative, then up to 13 seconds of equally divided winner-card slots, or a draw declaration; the permanent results appear at 20 seconds.
 - Opening presentation is resilient to a late arrival during briefing: each tab gets up to five seconds on its first observation, bounded by the original briefing deadline. It does not replay on reload in that tab.
 - Content-addressed JavaScript and CSS URLs, non-cached HTML and a visible build footer avoid stale frontend releases. The installer verifies the actual local and public assets and authenticated WebSockets.
@@ -87,7 +87,7 @@ sudo systemctl reload apache2
 
 The proxy can temporarily return 503 until MAFIA is installed.
 
-## 5. Install (fresh server or existing MAFIA)
+## 5. Installation
 
 From a ZIP release, extract the entire `mafia-v08` directory. From a Git clone, use the repository root. Run the following from that directory:
 
@@ -110,7 +110,7 @@ The installer:
 - Starts the service and verifies the HTML/build marker, cache headers, exact content-addressed JavaScript/CSS bytes, API and authenticated WebSocket locally and through the specified public HTTPS origin.
 - Enables the service at boot after successful verification. On failure after replacement, it attempts to restore the previous application, database, unit and service state.
 
-The script intentionally does not edit Apache, firewall rules, DNS, certificates or unrelated services. The original v0.x engine/transport directories, if present, are left in place; v0.8 switches the service to the stable `/opt/mafia/app` tree. The existing `/var/lib/mafia/lobbies.sqlite` path is retained. **Close any current game before upgrading**: the installer creates and deletes verification lobbies, and a running game may have queued deadlines or state from older rules. Backups remain under `/root/mafia-v08-backup-*` and are not automatically pruned.
+The script intentionally does not edit Apache, firewall rules, DNS, certificates or unrelated services. The application is installed at `/opt/mafia/app` and stores its data in `/var/lib/mafia/lobbies.sqlite`.
 
 If the public proxy is not ready, an explicit staging-only option installs and verifies localhost:
 
@@ -125,7 +125,7 @@ sudo bash /opt/mafia/app/deploy/verify.sh https://YOUR-DOMAIN
 sudo node /opt/mafia/app/transport/verify-live.mjs https://YOUR-DOMAIN
 ```
 
-The successful production installer prints `MAFIA v0.8.0 online ... (local and public HTTP/WS verified)` only after those checks pass. Browse to `/mafia/` and check the footer for `MAFIA v0.8.0`. If upgrading from a pre-versioned release, reload the old page once to fetch the new HTML; future asset changes get different URLs automatically.
+The successful production installer prints `MAFIA v0.8.0 online ... (local and public HTTP/WS verified)` only after those checks pass. Browse to `/mafia/` and check the footer for `MAFIA v0.8.0`.
 
 ## 6. Local development (no systemd or Apache)
 
@@ -161,7 +161,7 @@ node transport/release-smoke.mjs
 node transport/ws-test.mjs
 ```
 
-The release smoke test exercises a newly assembled standalone app over real authenticated HTTP, checks the versioned asset bytes and private card authorization, submits day-locked actions and observes the night resolution, and tests the negotiated draw. The WebSocket test needs the installed `ws` dependency and opens 50 isolated test clients on a local test port. All use temporary databases; no live game is modified. The optional longer legacy engine stress suite can be run with `npm run test:all --prefix engine` (includes 860 simulated games in the original base engine; it is not a faction balance benchmark).
+The release smoke test exercises a newly assembled standalone app over real authenticated HTTP, checks the versioned asset bytes and private card authorization, submits day-locked actions and observes the night resolution, and tests the negotiated draw. The WebSocket test needs the installed `ws` dependency and opens 50 isolated test clients on a local test port. All use temporary databases; no live game is modified. The optional extended engine stress suite can be run with `npm run test:all --prefix engine` (includes 860 simulated games ; it is not a faction balance benchmark).
 
 For a real mobile-sized browser acceptance test, optionally install Python 3, Playwright and Chromium. For example:
 
@@ -182,7 +182,7 @@ See `TEST-RESULTS.md` for the checks actually performed while packaging this rel
 ```text
 mafia-v08/
 ├── README.md
-├── install.sh                    # Cumulative Linux/systemd installer
+├── install.sh                    # Linux/systemd installer
 ├── engine/
 │   ├── engine.mjs                # Core game and night resolver
 │   ├── cinematic.mjs             # Atomic deaths, staged public presentation
@@ -272,7 +272,22 @@ The suggested colors are visual conventions only. The Miller is Town despite a m
 2. Replace the files in `engine/private/cards/` using the exact names above. No registry or JavaScript changes are needed for a like-for-like replacement.
 3. Update the artwork copyright/attribution notices in your fork to reflect the replacement assets and their licenses. Retain GPL notices for the software and notices for any original assets you still distribute.
 4. Check the files before deployment, for example with `file engine/private/cards/*.png`. Verify all 14 are valid PNGs and visually inspect them at phone size.
-5. Run the normal test suite and installer from the modified checkout. For an existing production instance, close any current lobby first and reinstall from the modified checkout rather than editing the deployed files manually.
+5. Run the normal test suite and installer from the modified checkout. For an existing production instance, follow the Updates section below.
 6. Verify the role briefing, private role panel, death reveals, victory montage and final role gallery using authorized test sessions.
 
-**Security:** Never move the cards into the public frontend directory, publish them through an Apache Alias, or substitute public role-specific image URLs in the client. The server intentionally authorizes card requests by session and reveal state. The same private files are used for briefing, gameplay and cinematic reveals. Publishing the artwork as repository assets does not disclose live player assignments.
+**Security:** Never move the cards into the public frontend directory, publish them through an Apache Alias, or substitute public role-specific image URLs in the client. The server intentionally authorizes card requests by session and reveal state. The same private files are used for briefing, gameplay and cinematic reveals. Including the artwork in the repository does not disclose live player assignments.
+
+
+## 12. Updates
+
+Obtain the latest complete release or update your repository checkout. If you use replacement artwork, preserve your custom deck and its licensing notices in the source tree before installing.
+
+Close all active lobbies before updating. From the updated source directory, run the same installer used for initial installation:
+
+```bash
+sudo bash install.sh https://YOUR-DOMAIN
+```
+
+If you use a custom port, supply the same `MAFIA_PORT` setting as during installation. The installer stages and tests the application, backs up the existing service and SQLite data, replaces the application and verifies the local and public HTTP/WebSocket endpoints. It attempts rollback if deployment verification fails. Backups under `/root/mafia-v08-backup-*` are not automatically pruned.
+
+Reload the game page and verify the displayed build version. Content-addressed JavaScript and CSS URLs automatically invalidate outdated frontend assets.
