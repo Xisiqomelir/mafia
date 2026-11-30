@@ -1,6 +1,6 @@
 # MAFIA
 
-**A real-time, browser-based social deduction game for 5–20 active players and up to 50 total participants.**
+**A real-time, browser-based social deduction game for 5–20 active players and up to 100 total participants.**
 
 MAFIA automates the moderator while players discuss, bluff and vote over Zoom, Discord or in person. The server selects a concealed setup, distributes private role cards, adjudicates night actions, runs an observer prediction competition, and presents cinematic deaths and faction victories. No player accounts, client installation, audio or external database server are required.
 
@@ -107,7 +107,7 @@ The installer:
 
 - Creates or reuses a dedicated unprivileged `mafia` system account/group.
 - Stages a **complete** engine, all registry data and artwork, frontend and transport, and installs the pinned dependency in a new application tree.
-- Runs engine, UI, HTTP and 50-client WebSocket regressions before replacing the existing service.
+- Runs engine, UI, HTTP and 100-client WebSocket regressions before replacing the existing service.
 - Stops only the `mafia.service`, backs up its unit and SQLite data (including WAL files), and replaces the application at `/opt/mafia/app`.
 - Starts the service and verifies the HTML/build marker, cache headers, exact content-addressed JavaScript/CSS bytes, API and authenticated WebSocket locally and through the specified public HTTPS origin.
 - Enables the service at boot after successful verification. On failure after replacement, it attempts to restore the previous application, database, unit and service state.
@@ -163,7 +163,7 @@ node transport/release-smoke.mjs
 node transport/ws-test.mjs
 ```
 
-The release smoke test exercises a newly assembled standalone app over real authenticated HTTP, checks the versioned asset bytes and private card authorization, submits day-locked actions and observes the night resolution, and tests the negotiated draw, same-day submission races, and two rematches using the same sessions (three game IDs and private image bytes). The WebSocket test needs the installed `ws` dependency and opens 50 isolated test clients on a local test port. All use temporary databases; no live game is modified. The optional extended engine stress suite can be run with `npm run test:all --prefix engine` (includes 860 simulated games ; it is not a faction balance benchmark).
+The release smoke test exercises a newly assembled standalone app over real authenticated HTTP, checks the versioned asset bytes and private card authorization, submits day-locked actions and observes the night resolution, and tests the negotiated draw, same-day submission races, and two rematches using the same sessions (three game IDs and private image bytes). The WebSocket test needs the installed `ws` dependency and opens 100 isolated test clients on a local test port. All use temporary databases; no live game is modified. The optional extended engine stress suite can be run with `npm run test:all --prefix engine` (includes 860 simulated games ; it is not a faction balance benchmark).
 
 For a real mobile-sized browser acceptance test, optionally install Python 3, Playwright and Chromium. For example:
 
